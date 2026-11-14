@@ -50,7 +50,9 @@ function goalText(done, goal) {
 
 function pendingDrill() {
   const ids = S.prog.pend || [];
-  return ids.map(id => S.byId.get(id)).filter(w => w && wp(w.id).s === 'learning' && !(wp(w.id).r > 0));
+  // слова вне выбранных категорий и уровней не навязываем: после смены темы
+  // «доведение начатого» не должно возвращать старую тему (они вернутся с её выбором)
+  return ids.map(id => S.byId.get(id)).filter(w => w && wp(w.id).s === 'learning' && !(wp(w.id).r > 0) && inScope(w));
 }
 function markPending(id, on) {
   const ids = new Set(S.prog.pend || []);
@@ -2160,7 +2162,7 @@ ROUTES.cats = function () {
     </p>
   </div>`);
   bindSubHead(box);
-  const refresh = () => { S.session = null; render(); };
+  const refresh = () => { S.session = null; dropLearn(); render(); };
   $$('.cat-card', box).forEach(c => c.onclick = () => {
     const id = c.dataset.cat, i = st.cats.indexOf(id);
     if (i >= 0) st.cats.splice(i, 1); else st.cats.push(id);
